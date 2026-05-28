@@ -7,6 +7,7 @@ import com.salygin.ticketservice.entity.TicketStatus;
 import com.salygin.ticketservice.repository.TicketRepository;
 import com.salygin.ticketservice.repository.UserRepository;
 import com.salygin.ticketservice.service.validator.StatusTransitionValidator;
+import io.github.resilience4j.retry.annotation.Retry;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
@@ -90,6 +91,7 @@ public class TicketService {
         );
     }
 
+    @Retry(name = "ticketRetry", fallbackMethod = "changeStatusFallback")
     @PreAuthorize("hasAnyRole('USER','ADMIN')")
     public void changeStatus(UUID id, TicketStatus newStatus, UUID actorId) {
 
@@ -120,6 +122,7 @@ public class TicketService {
         );
     }
 
+    @Retry(name = "ticketRetry", fallbackMethod = "assignFallback")
     @PreAuthorize("hasAnyRole('USER','ADMIN')")
     public void assign(UUID id, UUID assigneeId, UUID actorId) {
 
@@ -152,5 +155,13 @@ public class TicketService {
                 id,
                 actorId
         );
+    }
+
+    private void changeStatusFallback(UUID id, TicketStatus newStatus, UUID actorId, Throwable ex) {
+        throw new RuntimeException("Change status failed after retries: " + ex.getMessage());
+    }
+
+    private void assignFallback(UUID id, UUID assigneeId, UUID actorId, Throwable ex) {
+        throw new RuntimeException("Assign failed after retries" + ex.getMessage());
     }
 }
