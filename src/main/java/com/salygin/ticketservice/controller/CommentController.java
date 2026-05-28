@@ -58,4 +58,33 @@ public class CommentController {
                 controllerExecutor
         );
     }
+
+    @TimeLimiter(name = "http-controller")
+    @PatchMapping("/{commentId}")
+    public CompletableFuture<Comment> update(
+            @PathVariable UUID ticketId,
+            @PathVariable UUID commentId,
+            @RequestBody String text,
+            @CurrentUserId UUID actorId
+    ) {
+        return CompletableFuture.supplyAsync(() ->
+                        commentService.updateComment(commentId, text, actorId),
+                controllerExecutor
+        );
+    }
+
+    @TimeLimiter(name = "http-controller")
+    @DeleteMapping("/{commentId}")
+    public CompletableFuture<Void> delete(
+            @PathVariable UUID ticketId,
+            @PathVariable UUID commentId,
+            @CurrentUserId UUID actorId
+    ) {
+        return CompletableFuture.supplyAsync(() -> {
+                    commentService.deleteComment(commentId, actorId);
+                    return null;
+                },
+                controllerExecutor
+        );
+    }
 }

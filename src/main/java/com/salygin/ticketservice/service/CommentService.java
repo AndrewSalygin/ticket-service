@@ -59,4 +59,59 @@ public class CommentService {
         access.checkAccess(actorId, ticketId);
         return commentDao.findByTicketId(ticketId, limit, offset);
     }
+
+    @PreAuthorize("hasAnyRole('USER','ADMIN')")
+    public Comment updateComment(UUID commentId, String text, UUID actorId) {
+
+        if (text == null || text.isBlank()) {
+            throw new IllegalArgumentException("Comment text required");
+        }
+
+        Comment existing = findCommentOrThrow(commentId);
+
+        access.checkAccess(actorId, existing.getAuthorId());
+
+        existing.setText(text);
+
+        int updated = commentDao.update(existing);
+
+        if (updated == 0) {
+            throw new RuntimeException("Optimistic lock failed or comment not found");
+        }
+
+        historyService.record(
+                existing.getTicketId(),
+                "COMMENT_UPDATED",
+                text,
+                actorId
+        );
+
+        return existing;
+    }
+
+    @PreAuthorize("hasAnyRole('USER','ADMIN')")
+    public void deleteComment(UUID commentId, UUID actorId) {
+
+        Comment existing = findCommentOrThrow(commentId);
+
+        access.checkAccess(actorId, existing.getAuthorId());
+
+        int deleted = commentDao.delete(commentId);
+
+        if (deleted == 0) {
+            throw new RuntimeException("Comment not found or already deleted");
+        }
+
+        historyService.record(
+                existing.getTicketId(),
+                "COMMENT_DELETED",
+                existing.getText(),
+                actorId
+        );
+    }
+
+    private Comment findCommentOrThrow(UUID commentId) {
+        return commentDao.findById(commentId)
+                .orElseThrow(() -> new IllegalArgumentException("Comment not found"));
+    }
 }

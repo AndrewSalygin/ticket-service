@@ -1,9 +1,6 @@
 package com.salygin.ticketservice.controller;
 
-import com.salygin.ticketservice.controller.dto.AssignRequest;
-import com.salygin.ticketservice.controller.dto.ChangeStatusRequest;
-import com.salygin.ticketservice.controller.dto.CreateTicketRequest;
-import com.salygin.ticketservice.controller.dto.TicketSearchRequest;
+import com.salygin.ticketservice.controller.dto.*;
 import com.salygin.ticketservice.entity.Ticket;
 import com.salygin.ticketservice.entity.TicketHistory;
 import com.salygin.ticketservice.security.CurrentUserId;
@@ -105,6 +102,19 @@ public class TicketController {
     ) {
         return CompletableFuture.supplyAsync(
                 () -> historyService.getHistory(id, limit, offset, actorId),
+                controllerExecutor
+        );
+    }
+
+    @TimeLimiter(name = "http-controller")
+    @PatchMapping("/{id}")
+    public CompletableFuture<Ticket> update(
+            @PathVariable UUID id,
+            @RequestBody @Valid UpdateTicketRequest updateTicketRequest,
+            @CurrentUserId UUID actorId
+    ) {
+        return CompletableFuture.supplyAsync(
+                () -> ticketService.updateTicket(id, updateTicketRequest, actorId),
                 controllerExecutor
         );
     }

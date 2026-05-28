@@ -26,16 +26,6 @@ public interface TicketRepository {
     @SqlQuery("SELECT * FROM tickets WHERE id = :id")
     Optional<Ticket> findById(UUID id);
 
-    @SqlUpdate("""
-        UPDATE tickets
-        SET status = :status,
-            assignee_id = :assigneeId,
-            version = version + 1,
-            updated_at = now()
-        WHERE id = :id AND version = :version
-    """)
-    int update(@BindBean Ticket ticket);
-
     @SqlQuery("""
         SELECT * FROM tickets
         WHERE status = COALESCE(:status, status)
@@ -56,4 +46,17 @@ public interface TicketRepository {
             @Bind("limit") int limit,
             @Bind("offset") int offset
     );
+
+    @SqlUpdate("""
+    UPDATE tickets
+    SET title = COALESCE(:title, title),
+        description = COALESCE(:description, description),
+        status = COALESCE(:status, status),
+        priority = COALESCE(:priority, priority),
+        assignee_id = COALESCE(:assigneeId, assignee_id),
+        version = version + 1,
+        updated_at = now()
+    WHERE id = :id AND version = :version
+    """)
+    int update(@BindBean Ticket ticket);
 }

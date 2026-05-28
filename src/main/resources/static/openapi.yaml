@@ -321,6 +321,29 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Ticket'
+    patch:
+      tags: [ Tickets ]
+      summary: Обновление тикета
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTicketRequest'
+      responses:
+        "200":
+          description: Обновлённый тикет
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
 
   /tickets/{id}/status:
     patch:
@@ -450,6 +473,61 @@ paths:
                 items:
                   $ref: '#/components/schemas/Comment'
 
+  /tickets/{ticketId}/comments/{commentId}:
+    patch:
+      tags: [ Comments ]
+      summary: Обновление комментария
+      parameters:
+        - in: path
+          name: ticketId
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - in: path
+          name: commentId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ text ]
+              properties:
+                text:
+                  type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+
+    delete:
+      tags: [ Comments ]
+      summary: Удаление комментария
+      parameters:
+        - in: path
+          name: ticketId
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - in: path
+          name: commentId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+
   /notifications/{userId}:
     get:
       tags: [ Notifications ]
@@ -541,6 +619,25 @@ components:
           type: string
         description:
           type: string
+        priority:
+          $ref: '#/components/schemas/TicketPriority'
+        authorId:
+          type: string
+          format: uuid
+        assigneeId:
+          type: string
+          format: uuid
+
+    UpdateTicketRequest:
+      type: object
+      required: [ title, description, status, priority, authorId ]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        status:
+          $ref: '#/components/schemas/TicketStatus'
         priority:
           $ref: '#/components/schemas/TicketPriority'
         authorId:
